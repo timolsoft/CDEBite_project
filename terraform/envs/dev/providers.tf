@@ -1,10 +1,10 @@
 provider "aws" {
-  region = "eu-west-2"
+  region = var.aws_region
 
   default_tags {
     tags = {
-      Environment = "dev"
-      Project     = "CDEBite"
+      Environment = var.environment
+      Project     = var.project
       ManagedBy   = "terraform"
       Owner       = "tim"
     }
