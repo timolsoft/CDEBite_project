@@ -25,3 +25,13 @@ variable "vpc_cidr" {
   description = "CIDR block for the VPC"
   type        = string
 }
+
+variable "public_subnets" {
+  description = "Map of AZ name => CIDR block for public subnets"
+  type        = map(string)
+}
+
+variable "private_subnets" {
+  description = "Map of AZ name => CIDR block for private subnets"
+  type        = map(string)
+}

@@ -19,3 +19,5 @@ crash.*.log
 airflow/config/airflow.cfg
 backend.hcl
 !terraform/envs/*/terraform.tfvars
+*.tfplan
+tfplan
