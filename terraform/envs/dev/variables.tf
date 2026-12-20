@@ -35,3 +35,9 @@ variable "private_subnets" {
   description = "Map of AZ name => CIDR block for private subnets"
   type        = map(string)
 }
+
+variable "enable_nat_gateway" {
+  description = "Create a NAT Gateway so private subnets can reach the internet (incurs hourly cost)"
+  type        = bool
+  default     = false
+}

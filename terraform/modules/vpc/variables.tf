@@ -19,3 +19,9 @@ variable "private_subnets" {
 
 }
 
+variable "enable_nat_gateway" {
+  description = "Whether to create a NAT Gateway for private subnets"
+  type        = bool
+  default     = false
+}
+
