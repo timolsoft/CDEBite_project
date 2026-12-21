@@ -1,7 +1,7 @@
 resource "aws_s3_bucket" "this" {
-  bucket = var.bucket_name
- force_destroy = var.force_destroy
- tags = {
+  bucket        = var.bucket_name
+  force_destroy = var.force_destroy
+  tags = {
     Name = var.bucket_name
 
   }
@@ -34,5 +34,31 @@ resource "aws_s3_bucket_public_access_block" "this" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "this" {
+  bucket = aws_s3_bucket.this.id
 
+  rule {
+    id     = "housekeeping"
+    status = "Enabled"
+
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.noncurrent_version_expiration_days
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = var.abort_incomplete_multipart_upload_days
+    }
+
+    dynamic "expiration" {
+      for_each = var.expriation_days == null ? [] : [var.expriation_days]
+      content {
+        days = expiration.value
+      }
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
+}
 

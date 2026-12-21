@@ -14,3 +14,21 @@ variable "force_destroy" {
   type        = bool
   default     = false
 }
+
+variable "noncurrent_version_expiration_days" {
+  description = "Number of days after which non-current versions of objects will be permanently deleted"
+  type        = number
+  default     = 30
+}
+
+variable "abort_incomplete_multipart_upload_days" {
+  description = "Number of days after which incomplete multipart uploads will be aborted"
+  type        = number
+  default     = 7
+}
+variable "expriation_days" {
+  description = "Number of days after which objects will be permanently deleted"
+  type        = number
+  default     = null
+}
+
