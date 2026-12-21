@@ -41,3 +41,9 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "enable_redshift" {
+  description = "create the redshift serverless warehouse (incur cost while active)"
+  type        = bool
+  default     = false
+}

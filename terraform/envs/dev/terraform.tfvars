@@ -12,3 +12,5 @@ private_subnets = {
   "eu-west-2b" = "10.0.12.0/24"
 }
 enable_nat_gateway = false
+
+enable_redshift = true

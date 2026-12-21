@@ -21,3 +21,10 @@ module "airflow_iam" {
   raw_bucket_arn       = module.raw_bucket.bucket_arn
   ssm_parameter_prefix = "/${lower(var.project)}/${var.environment}"
 }
+
+module "redshift" {
+  count          = var.enable_redshift ? 1 : 0
+  source         = "../../modules/redshift_serverless"
+  name_prefix    = local.name_prefix
+  raw_bucket_arn = module.raw_bucket.bucket_arn
+}
