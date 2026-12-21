@@ -15,3 +15,8 @@ module "raw_bucket" {
   force_destroy = true
 }
 
+module "airflow_iam" {
+  source      = "../../modules/airflow_iam"
+  name_prefix = local.name_prefix
+
+}
