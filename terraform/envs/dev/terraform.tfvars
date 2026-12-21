@@ -10,6 +10,7 @@ public_subnets = {
 private_subnets = {
   "eu-west-2a" = "10.0.11.0/24"
   "eu-west-2b" = "10.0.12.0/24"
+  "eu-west-2c" = "10.0.13.0/24"
 }
 enable_nat_gateway = false
 
