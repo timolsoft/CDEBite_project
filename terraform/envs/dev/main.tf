@@ -23,8 +23,13 @@ module "airflow_iam" {
 }
 
 module "redshift" {
-  count          = var.enable_redshift ? 1 : 0
-  source         = "../../modules/redshift_serverless"
-  name_prefix    = local.name_prefix
-  raw_bucket_arn = module.raw_bucket.bucket_arn
+  count  = var.enable_redshift ? 1 : 0
+  source = "../../modules/redshift_serverless"
+
+  name_prefix                = local.name_prefix
+  raw_bucket_arn             = module.raw_bucket.bucket_arn
+  vpc_id                     = module.vpc.vpc_id
+  subnet_ids                 = module.vpc.private_subnet_ids
+  allowed_security_group_ids = [aws_security_group.airflow.id]
+  base_capacity              = 4 # smallest size; change to 8 if London rejects 4
 }
