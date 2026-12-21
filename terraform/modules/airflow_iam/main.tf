@@ -25,3 +25,44 @@ resource "aws_iam_instance_profile" "this" {
   name = "${var.name_prefix}-airflow-ec2"
   role = aws_iam_role.this.name
 }
+
+
+data "aws_region" "current" {}
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "pipeline" {
+
+  statement {
+    sid       = "listRawBucket"
+    actions   = ["s3:ListBucket"]
+    resources = [var.raw_bucket_arn]
+
+  }
+
+  statement {
+    sid       = "ReadWriteObjects"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload"]
+    resources = ["${var.raw_bucket_arn}/*"]
+  }
+
+
+
+  statement {
+    sid = "ReadPipelineSecrets"
+    actions = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath",
+    ]
+    resources = ["arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${var.ssm_parameter_prefix}/*"]
+  }
+}
+
+
+resource "aws_iam_policy" "pipeline" {
+  name        = "${var.name_prefix}-airflow-pipeline"
+  description = "Least-privilege access for the airflow pipeline:raw bucket and SSM secret"
+  policy      = data.aws_iam_policy_document.pipeline.json
+}
+
+resource "aws_iam_role_policy_attachment" "pipeline" {
+  role       = aws_iam_role.this.name
+  policy_arn = aws_iam_policy.pipeline.arn
+}

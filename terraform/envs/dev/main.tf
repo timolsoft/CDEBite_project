@@ -16,7 +16,8 @@ module "raw_bucket" {
 }
 
 module "airflow_iam" {
-  source      = "../../modules/airflow_iam"
-  name_prefix = local.name_prefix
-
+  source               = "../../modules/airflow_iam"
+  name_prefix          = local.name_prefix
+  raw_bucket_arn       = module.raw_bucket.bucket_arn
+  ssm_parameter_prefix = "/${lower(var.project)}/${var.environment}"
 }
