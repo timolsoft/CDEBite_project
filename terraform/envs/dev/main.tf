@@ -1,9 +1,17 @@
 module "vpc" {
-  source          = "../../modules/vpc"
-  name_prefix     = local.name_prefix
-  vpc_cidr        = var.vpc_cidr
-  public_subnets  = var.public_subnets
-  private_subnets = var.private_subnets
+  source             = "../../modules/vpc"
+  name_prefix        = local.name_prefix
+  vpc_cidr           = var.vpc_cidr
+  public_subnets     = var.public_subnets
+  private_subnets    = var.private_subnets
   enable_nat_gateway = var.enable_nat_gateway
+}
+
+data "aws_caller_identity" "current" {}
+
+module "raw_bucket" {
+  source        = "../../modules/s3_bucket"
+  bucket_name   = "${local.name_prefix}-raw-${data.aws_caller_identity.current.account_id}"
+  force_destroy = true
 }
 
