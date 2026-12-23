@@ -23,3 +23,8 @@ output "admin_password_secret_arn" {
   description = "Secrets Manager ARN holding the admin password"
   value       = aws_redshiftserverless_namespace.this.admin_password_secret_arn
 }
+
+output "workgroup_arn" {
+  description = "ARN of the redshift serverless workgroup (for Data API Permission)"
+  value       = aws_redshiftserverless_workgroup.this.arn
+}

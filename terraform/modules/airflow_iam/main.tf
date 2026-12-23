@@ -53,6 +53,36 @@ data "aws_iam_policy_document" "pipeline" {
     ]
     resources = ["arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter${var.ssm_parameter_prefix}/*"]
   }
+
+  dynamic "statement" {
+    for_each = var.redshift_secret_arn == null ? [] : [1]
+    content {
+      sid       = "ReadRedshiftSecret"
+      actions   = ["secretsmanager:GetSecretValue"]
+      resources = [var.redshift_secret_arn]
+    }
+  }
+  dynamic "statement" {
+    for_each = var.redshift_workgroup_arn == null ? [] : [1]
+    content {
+      sid       = "RunRedshiftDataApi"
+      actions   = ["redshift-data:ExecuteStatement"]
+      resources = [var.redshift_workgroup_arn]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.redshift_workgroup_arn == null ? [] : [1]
+    content {
+      sid = "ReadOwnDataApiResults"
+      actions = [
+        "redshift-data:DescribeStatement",
+        "redshift-data:GetStatementResult",
+      ]
+      resources = ["*"]
+    }
+  }
+
 }
 
 
@@ -66,3 +96,4 @@ resource "aws_iam_role_policy_attachment" "pipeline" {
   role       = aws_iam_role.this.name
   policy_arn = aws_iam_policy.pipeline.arn
 }
+
