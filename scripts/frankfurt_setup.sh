@@ -17,13 +17,13 @@ echo -n "Partner secret access key: "; read -s KSEC; echo
 
 # Basic sanity checks before saving
 [[ ${#KID}  -eq 20 ]] || { echo "Access key ID must be 20 characters" >&2; exit 1; }
-[[ ${#KSEC} -eq 20 ]] || { echo "Secret key must be 40 characters"   >&2; exit 1; }
+[[ ${#KSEC} -eq 40 ]] || { echo "Secret key must be 40 characters"   >&2; exit 1; }
 
 aws ssm put-parameter --name "$P/access_key_id"     --type SecureString --value "$KID"  --overwrite > /dev/null
 aws ssm put-parameter --name "$P/secret_access_key" --type SecureString --value "$KSEC" --overwrite > /dev/null
-aws ssm put-parameter --name "$P/bucket" --type string --value "$BUCKET" --overwrite > /dev/null
-aws ssm put-parameter --name "$P/prefix" --type string --value "$PREFIX" --overwrite > /dev/null
-aws ssm put-parameter --name "$P/region" --type string --value "$REGION" --overwrite > /dev/null
+aws ssm put-parameter --name "$P/bucket" --type String --value "$BUCKET" --overwrite > /dev/null
+aws ssm put-parameter --name "$P/prefix" --type String --value "$PREFIX" --overwrite > /dev/null
+aws ssm put-parameter --name "$P/region" --type String --value "$REGION" --overwrite > /dev/null
 
 unset KID KSEC
 echo "Saved to $P/"
