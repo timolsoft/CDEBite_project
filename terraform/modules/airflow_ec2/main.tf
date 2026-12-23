@@ -28,5 +28,9 @@ resource "aws_instance" "this" {
   lifecycle {
     ignore_changes = [ami]
   }
+  credit_specification {
+    cpu_credits = "standard" # throttle instead of billing extra when credits run out
+  }
 
 }
+  
