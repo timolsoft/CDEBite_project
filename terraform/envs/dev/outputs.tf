@@ -22,3 +22,7 @@ output "redshift_admin_secret_arn" {
   description = "Secrets Manager ARN of the Redshift admin password"
   value       = one(module.redshift[*].admin_password_secret_arn)
 }
+output "airflow_instance_id" {
+  description = "ID of the Airflow EC2 instance"
+  value       = module.airflow_ec2.instance_id
+}

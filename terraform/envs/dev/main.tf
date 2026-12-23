@@ -33,3 +33,11 @@ module "redshift" {
   allowed_security_group_ids = [aws_security_group.airflow.id]
   base_capacity              = 4 # smallest size; change to 8 if London rejects 4
 }
+
+module "airflow_ec2" {
+  source                 = "../../modules/airflow_ec2"
+  name_prefix            = local.name_prefix
+  subnet_id              = module.vpc.public_subnet_ids[0]
+  vpc_security_group_ids = [aws_security_group.airflow.id]
+  iam_instance_profile   = module.airflow_iam.instance_profile_name
+}
