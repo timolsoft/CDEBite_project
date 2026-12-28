@@ -1,0 +1,4 @@
+pandas
+pyarrow
+gspread
+google-auth
