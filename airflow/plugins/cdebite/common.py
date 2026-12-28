@@ -4,6 +4,7 @@ from functools import lru_cache
 from datetime import datetime, timezone
 import re
 import io
+import time
 
 import boto3
 
@@ -52,3 +53,25 @@ def write_parquet_to_s3(df, source, ingest_date):
     s3.put_object(Bucket=bucket, Key=key, Body=buffer.getvalue())
 
     return f"s3://{bucket}/{key}"
+def run_sql(sql, params=None):
+    """Run one SQL statement on Redshift (Data API) and wait until it finishes."""
+    client = boto3.client("redshift-data", region_name=REGION)
+
+    request = {
+        "WorkgroupName": get_param("config/redshift_workgroup"),
+        "Database": get_param("config/redshift_database"),
+        "SecretArn": get_param("config/redshift_secret_arn"),
+        "Sql": sql,
+    }
+    if params:
+        request["Parameters"] = [{"name": k, "value": str(v)} for k, v in params.items()]
+
+    statement_id = client.execute_statement(**request)["Id"]
+
+    while True:
+        status = client.describe_statement(Id=statement_id)
+        if status["Status"] == "FINISHED":
+            return statement_id
+        if status["Status"] in ("FAILED", "ABORTED"):
+            raise RuntimeError(f"Redshift SQL {status['Status']}: {status.get('Error')}")
+        time.sleep(2)
