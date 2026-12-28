@@ -28,3 +28,8 @@ output "workgroup_arn" {
   description = "ARN of the redshift serverless workgroup (for Data API Permission)"
   value       = aws_redshiftserverless_workgroup.this.arn
 }
+
+output "workgroup_name" {
+  description = "name of redshift serverless workgroup (for the data API)"
+  value       = aws_redshiftserverless_workgroup.this.workgroup_name
+}

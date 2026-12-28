@@ -97,3 +97,5 @@ resource "aws_redshiftserverless_usage_limit" "weekly" {
   period        = "weekly"
   breach_action = "deactivate" # turn queries OFF, not just log a warning
 }
+
+
