@@ -8,7 +8,7 @@ from cdebite.frankfurt import DATASETS, extract_frankfurt
 
 @dag(
     dag_id="extract_frankfurt_daily",
-    schedule="daily",                    
+    schedule="@daily",                    
     start_date=datetime(2026, 10, 1),     
     end_date=datetime(2026, 10, 31),      
     catchup=True,                         
