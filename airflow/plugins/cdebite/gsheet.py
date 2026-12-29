@@ -48,3 +48,4 @@ def extract_gsheet(sheet_name, ingest_date, run_id, dag_id="manual", task_id="ma
     log_run(run_id, dag_id, task_id, source, ingest_date, "success", started_at,
             s3_path=s3_path, rows_extracted=len(df))
     return s3_path
+

@@ -53,9 +53,17 @@ def write_parquet_to_s3(df, source, ingest_date):
     s3.put_object(Bucket=bucket, Key=key, Body=buffer.getvalue())
 
     return f"s3://{bucket}/{key}"
+
 def run_sql(sql, params=None):
-    """Run one SQL statement on Redshift (Data API) and wait until it finishes."""
+    
     client = boto3.client("redshift-data", region_name=REGION)
+
+    sql_params = []
+    for name, value in (params or {}).items():
+        if value is None or value == "":
+            sql = re.sub(rf":{name}\b", "NULL", sql)   # :error_message -> NULL
+        else:
+            sql_params.append({"name": name, "value": str(value)})
 
     request = {
         "WorkgroupName": get_param("config/redshift_workgroup"),
@@ -63,8 +71,8 @@ def run_sql(sql, params=None):
         "SecretArn": get_param("config/redshift_secret_arn"),
         "Sql": sql,
     }
-    if params:
-        request["Parameters"] = [{"name": k, "value": str(v)} for k, v in params.items()]
+    if sql_params:
+        request["Parameters"] = sql_params
 
     statement_id = client.execute_statement(**request)["Id"]
 
@@ -75,3 +83,28 @@ def run_sql(sql, params=None):
         if status["Status"] in ("FAILED", "ABORTED"):
             raise RuntimeError(f"Redshift SQL {status['Status']}: {status.get('Error')}")
         time.sleep(2)
+        
+def log_run(run_id, dag_id, task_id, source, ingest_date, status, started_at,
+            s3_path=None, rows_extracted=None, error_message=None):
+    
+    sql = """
+        INSERT INTO audit.pipeline_runs
+            (run_id, dag_id, task_id, source, ingest_date, s3_path,
+             rows_extracted, status, error_message, started_at, finished_at)
+        VALUES
+            (:run_id, :dag_id, :task_id, :source, :ingest_date::DATE, :s3_path,
+             :rows_extracted::BIGINT, :status, :error_message,
+             :started_at::TIMESTAMP, GETDATE())
+    """
+    run_sql(sql, {
+        "run_id": run_id,
+        "dag_id": dag_id,
+        "task_id": task_id,
+        "source": source,
+        "ingest_date": ingest_date,
+        "s3_path": s3_path,
+        "rows_extracted": rows_extracted,
+        "status": status,
+        "error_message": error_message[:60000] if error_message else None,
+        "started_at": started_at.strftime("%Y-%m-%d %H:%M:%S"),
+    })
