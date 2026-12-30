@@ -26,7 +26,7 @@ resource "aws_instance" "this" {
   tags = { Name = "${var.name_prefix}-airflow"
   }
   lifecycle {
-    ignore_changes = [ami]
+    ignore_changes = [ami, associate_public_ip_address]
   }
   credit_specification {
     cpu_credits = "standard" # throttle instead of billing extra when credits run out

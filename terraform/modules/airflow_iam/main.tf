@@ -66,7 +66,7 @@ data "aws_iam_policy_document" "pipeline" {
     for_each = var.redshift_workgroup_arn == null ? [] : [1]
     content {
       sid       = "RunRedshiftDataApi"
-      actions   = ["redshift-data:ExecuteStatement"]
+      actions   = ["redshift-data:ExecuteStatement", "redshift-data:BatchExecuteStatement", ]
       resources = [var.redshift_workgroup_arn]
     }
   }
