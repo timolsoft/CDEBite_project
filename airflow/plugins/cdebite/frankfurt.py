@@ -46,7 +46,7 @@ def extract_frankfurt(dataset, ingest_date, run_id, dag_id="manual", task_id="ma
         log.info("Wrote %s", s3_path)
 
     except Exception as error:
-        log.error("Extract failed for %s %s", dataset, ingest_date)
+        log.exception("Extract failed for %s %s", dataset, ingest_date)
         log_run(run_id, dag_id, task_id, dataset, ingest_date, "failed", started_at,
                 error_message=str(error))
         raise   # re-raise, so Airflow marks the task as failed
