@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Start, stop or check the Airflow EC2 instance.
-# Usage: ./scripts/airflow_ec2.sh start|stop|status
+# Usage: ./scripts/airflow_ec2.sh start|stop|status|connect|ui
 set -euo pipefail
 
-ACTION="${1:?Usage: airflow_ec2.sh start|stop|status}"
+ACTION="${1:?Usage: airflow_ec2.sh start|stop|status|connect|ui}"
 
 # Find the instance ID from Terraform outputs (works from any folder)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -27,8 +27,17 @@ case "$ACTION" in
     aws ec2 describe-instances --instance-ids "$INSTANCE_ID" \
       --query "Reservations[0].Instances[0].State.Name" --output text
     ;;
+    connect)
+    aws ssm start-session --target "$INSTANCE_ID"
+    ;;
+    ui)
+    echo "Airflow UI: http://localhost:8080  (Ctrl+C to close)"
+    aws ssm start-session --target "$INSTANCE_ID" \
+      --document-name AWS-StartPortForwardingSession \
+      --parameters '{"portNumber":["8080"],"localPortNumber":["8080"]}'
+    ;;
   *)
-    echo "Unknown action: $ACTION (use start|stop|status)" >&2
+    echo "Unknown action: $ACTION (use start|stop|status|connect|ui)" >&2
     exit 1
     ;;
 esac
