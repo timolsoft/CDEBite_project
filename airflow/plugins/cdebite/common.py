@@ -124,3 +124,11 @@ def run_sql_batch(statements):
         Sqls=statements,
     )["Id"]
     return _wait_for(client, statement_id)
+
+def query_value(sql):
+    """Run a query that returns ONE value (e.g. a COUNT) and return it."""
+    statement_id = run_sql(sql)                        # run it and wait (our helper)
+    client = boto3.client("redshift-data", region_name=REGION)
+    result = client.get_statement_result(Id=statement_id)
+    field = result["Records"][0][0]                   # first row, first column
+    return list(field.values())[0]
