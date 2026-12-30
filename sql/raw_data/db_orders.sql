@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS raw_data.db_orders (
+    order_id            VARCHAR(65535),
+    user_id             VARCHAR(65535),
+    restaurant_id       VARCHAR(65535),
+    delivery_latitude   VARCHAR(65535),
+    delivery_longitude  VARCHAR(65535),
+    courier_id          VARCHAR(65535),
+    promo_code          VARCHAR(65535),
+    order_status        VARCHAR(65535),
+    subtotal_amount     VARCHAR(65535),
+    delivery_fee        VARCHAR(65535),
+    discount_amount     VARCHAR(65535),
+    total_amount        VARCHAR(65535),
+    placed_at           VARCHAR(65535),
+    preparing_at        VARCHAR(65535),
+    picked_up_at        VARCHAR(65535),
+    delivered_at        VARCHAR(65535),
+    cancelled_at        VARCHAR(65535),
+    updated_at          VARCHAR(65535),
+    _ingest_date        VARCHAR(10),
+    _extracted_at       VARCHAR(40),
+    _run_id             VARCHAR(250),
+    _loaded_at          TIMESTAMP DEFAULT GETDATE()
+)
+SORTKEY (_ingest_date)
