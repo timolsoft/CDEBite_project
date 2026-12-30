@@ -54,6 +54,16 @@ def write_parquet_to_s3(df, source, ingest_date):
 
     return f"s3://{bucket}/{key}"
 
+def _wait_for(client, statement_id):
+    """Poll the Data API until the statement finishes; raise if it failed."""
+    while True:
+        status = client.describe_statement(Id=statement_id)
+        if status["Status"] == "FINISHED":
+            return statement_id
+        if status["Status"] in ("FAILED", "ABORTED"):
+            raise RuntimeError(f"Redshift SQL {status['Status']}: {status.get('Error')}")
+        time.sleep(2)
+
 def run_sql(sql, params=None):
     
     client = boto3.client("redshift-data", region_name=REGION)
@@ -75,14 +85,8 @@ def run_sql(sql, params=None):
         request["Parameters"] = sql_params
 
     statement_id = client.execute_statement(**request)["Id"]
-
-    while True:
-        status = client.describe_statement(Id=statement_id)
-        if status["Status"] == "FINISHED":
-            return statement_id
-        if status["Status"] in ("FAILED", "ABORTED"):
-            raise RuntimeError(f"Redshift SQL {status['Status']}: {status.get('Error')}")
-        time.sleep(2)
+    return _wait_for(client, statement_id)
+    
         
 def log_run(run_id, dag_id, task_id, source, ingest_date, status, started_at,
             s3_path=None, rows_extracted=None, error_message=None):
@@ -108,3 +112,15 @@ def log_run(run_id, dag_id, task_id, source, ingest_date, status, started_at,
         "error_message": error_message[:60000] if error_message else None,
         "started_at": started_at.strftime("%Y-%m-%d %H:%M:%S"),
     })
+    
+    
+def run_sql_batch(statements):
+  
+    client = boto3.client("redshift-data", region_name=REGION)
+    statement_id = client.batch_execute_statement(
+        WorkgroupName=get_param("config/redshift_workgroup"),
+        Database=get_param("config/redshift_database"),
+        SecretArn=get_param("config/redshift_secret_arn"),
+        Sqls=statements,
+    )["Id"]
+    return _wait_for(client, statement_id)
