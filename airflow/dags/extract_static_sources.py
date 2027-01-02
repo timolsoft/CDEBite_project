@@ -1,7 +1,7 @@
 """Manual: full snapshot of the static sources (Google Sheets + source DB) into the raw bucket."""
 from datetime import datetime, timedelta
 
-from airflow.plugins.cdebite.load import load_to_redshift
+
 from airflow.sdk import dag, get_current_context, task
 
 from cdebite.gsheet import extract_gsheet
