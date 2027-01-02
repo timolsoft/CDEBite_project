@@ -5,6 +5,8 @@ from airflow.sdk import dag, get_current_context, task
 
 from cdebite.frankfurt import DATASETS, extract_frankfurt
 
+from cdebite.load import load_to_redshift
+
 
 @dag(
     dag_id="extract_frankfurt_daily",
@@ -29,8 +31,23 @@ def extract_frankfurt_daily():
             task_id=ctx["ti"].task_id,
         )
 
+    
+    @task
+    def load(dataset):
+        ctx = get_current_context()
+        return 
+    load_to_redshift(
+            source=dataset,
+            ingest_date=ctx["ds"],
+            mode="partition",
+            run_id=ctx["run_id"],
+            dag_id=ctx["dag"].dag_id,
+            task_id=ctx["ti"].task_id,
+        )
     for d in DATASETS:
-        extract.override(task_id=f"extract_{d}")(d)
+        e =extract.override(task_id=f"extract_{d}")(d)
+        l = laod.override(task_id=f"load_{d}")(d)
+        e >> l
 
 
 extract_frankfurt_daily()
