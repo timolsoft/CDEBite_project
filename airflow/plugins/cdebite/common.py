@@ -89,15 +89,18 @@ def run_sql(sql, params=None):
     
         
 def log_run(run_id, dag_id, task_id, source, ingest_date, status, started_at,
-            s3_path=None, rows_extracted=None, error_message=None):
-    
+            s3_path=None, rows_extracted=None, rows_loaded=None,       # ← new: rows_loaded
+            error_message=None):
+    """Write one row to audit.pipeline_runs (finished_at = now)."""
     sql = """
         INSERT INTO audit.pipeline_runs
             (run_id, dag_id, task_id, source, ingest_date, s3_path,
-             rows_extracted, status, error_message, started_at, finished_at)
+             rows_extracted, rows_loaded, status, error_message,          -- ← new: rows_loaded
+             started_at, finished_at)
         VALUES
             (:run_id, :dag_id, :task_id, :source, :ingest_date::DATE, :s3_path,
-             :rows_extracted::BIGINT, :status, :error_message,
+             :rows_extracted::BIGINT, :rows_loaded::BIGINT,               -- ← new: :rows_loaded
+             :status, :error_message,
              :started_at::TIMESTAMP, GETDATE())
     """
     run_sql(sql, {
@@ -108,6 +111,7 @@ def log_run(run_id, dag_id, task_id, source, ingest_date, status, started_at,
         "ingest_date": ingest_date,
         "s3_path": s3_path,
         "rows_extracted": rows_extracted,
+        "rows_loaded": rows_loaded,                                       # ← new
         "status": status,
         "error_message": error_message[:60000] if error_message else None,
         "started_at": started_at.strftime("%Y-%m-%d %H:%M:%S"),
